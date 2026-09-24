@@ -1,0 +1,598 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>telemetry: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/nxdir-s/telemetry/telemetry.go (66.3%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package telemetry
+
+import (
+        "context"
+        "crypto/tls"
+        "errors"
+        "fmt"
+        "os"
+        "time"
+
+        "go.opentelemetry.io/contrib/instrumentation/github.com/aws/aws-sdk-go-v2/otelaws"
+
+        "go.opentelemetry.io/otel"
+        "go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc"
+        "go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp"
+        "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
+        "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
+        "go.opentelemetry.io/otel/propagation"
+        sdkmetric "go.opentelemetry.io/otel/sdk/metric"
+        "go.opentelemetry.io/otel/sdk/resource"
+        sdktrace "go.opentelemetry.io/otel/sdk/trace"
+        "go.opentelemetry.io/otel/trace"
+
+        "github.com/aws/aws-sdk-go-v2/aws"
+
+        otelpyroscope "github.com/grafana/otel-profiling-go"
+
+        "google.golang.org/grpc"
+        "google.golang.org/grpc/credentials"
+        "google.golang.org/grpc/credentials/insecure"
+)
+
+type ErrSdkResource struct {
+        err error
+}
+
+func (e *ErrSdkResource) Error() string {
+        <span class="cov0" title="0">return "failed to create otel sdk resource: " + e.err.Error()
+</span>}
+
+type ErrGrpcConn struct {
+        err error
+}
+
+func (e *ErrGrpcConn) Error() string {
+        <span class="cov0" title="0">return "failed to create gRPC connection to collector: " + e.err.Error()
+</span>}
+
+type ErrResourceEnv struct {
+        err error
+}
+
+func (e *ErrResourceEnv) Error() string {
+        <span class="cov0" title="0">return "failed to create resource from environment variables: " + e.err.Error()
+</span>}
+
+type ErrDefaultResource struct {
+        err error
+}
+
+func (e *ErrDefaultResource) Error() string {
+        <span class="cov0" title="0">return "failed to create default resource: " + e.err.Error()
+</span>}
+
+type ErrLogProvider struct{}
+
+func (e *ErrLogProvider) Error() string {
+        <span class="cov0" title="0">return "failed to type cast logger provider"
+</span>}
+
+type ErrDetectorResource struct {
+        err error
+}
+
+func (e *ErrDetectorResource) Error() string {
+        <span class="cov0" title="0">return "failed to detect resource: " + e.err.Error()
+</span>}
+
+type ErrResourceMerge struct {
+        err error
+}
+
+func (e *ErrResourceMerge) Error() string {
+        <span class="cov0" title="0">return "failed to merge otel resource: " + e.err.Error()
+</span>}
+
+type ErrMetricExporter struct {
+        err error
+}
+
+func (e *ErrMetricExporter) Error() string {
+        <span class="cov0" title="0">return "failed to create metric exporter: " + e.err.Error()
+</span>}
+
+type ErrTraceExporter struct {
+        err error
+}
+
+func (e *ErrTraceExporter) Error() string {
+        <span class="cov0" title="0">return "failed to create trace exporter: " + e.err.Error()
+</span>}
+
+type ErrLogExporter struct {
+        err error
+}
+
+func (e *ErrLogExporter) Error() string {
+        <span class="cov0" title="0">return "failed to create log exporter: " + e.err.Error()
+</span>}
+
+type ErrAwsInstrumentation struct {
+        err error
+}
+
+func (e *ErrAwsInstrumentation) Error() string {
+        <span class="cov0" title="0">return "failed to setup aws instrumentation: " + e.err.Error()
+</span>}
+
+type ErrProtocol struct {
+        protocol string
+}
+
+func (e *ErrProtocol) Error() string {
+        <span class="cov0" title="0">return "unsupported otlp protocol: " + e.protocol
+</span>}
+
+type Protocol string
+
+const (
+        ProtocolGRPC Protocol = "grpc"
+        ProtocolHTTP Protocol = "http/protobuf"
+)
+
+const OtlpProtocolEnv string = "OTEL_EXPORTER_OTLP_PROTOCOL"
+
+type Option func() error
+
+func WithAwsInstrumentation(ctx context.Context, cfg *aws.Config) Option {
+        <span class="cov8" title="1">return func() error </span>{
+                <span class="cov8" title="1">if cfg == nil </span>{
+                        <span class="cov8" title="1">return nil
+</span>                }
+
+                <span class="cov0" title="0">otelaws.AppendMiddlewares(&amp;cfg.APIOptions)
+</span>
+                <span class="cov0" title="0">return nil</span>
+        }
+}
+
+type CleanupFunc func()
+
+type Config struct {
+        OtelEndpoint       string
+        TlsConfig          *tls.Config
+        Detector           resource.Detector
+        Protocol           Protocol
+        ExportTimeout      time.Duration
+        Lambda             bool
+        Insecure           bool
+        EnableSpanProfiles bool
+        DisableRetry       bool
+        MetricOpts         []sdkmetric.Option
+}
+
+// InitProviders initializes trace and metric providers
+func InitProviders(ctx context.Context, cfg *Config, opts ...Option) (CleanupFunc, error) {
+        <span class="cov8" title="1">var resource *resource.Resource
+        resource, err := setupResource(ctx, cfg)
+        if err != nil </span>{
+                <span class="cov0" title="0">return nil, &amp;ErrSdkResource{err}
+</span>        }
+
+        <span class="cov8" title="1">protocol, err := resolveProtocol(cfg)
+        if err != nil </span>{
+                <span class="cov0" title="0">return nil, err
+</span>        }
+
+        <span class="cov8" title="1">if err := setupTraceProvider(ctx, cfg, protocol, resource); err != nil </span>{
+                <span class="cov0" title="0">return nil, err
+</span>        }
+
+        <span class="cov8" title="1">if err := setupMeterProvider(ctx, cfg, protocol, resource); err != nil </span>{
+                <span class="cov0" title="0">return nil, err
+</span>        }
+
+        <span class="cov8" title="1">cleanup := func() </span>{
+
+                <span class="cov8" title="1">go func() </span>{
+                        <span class="cov8" title="1">ctx, cancel := context.WithTimeout(context.Background(), time.Second*10)
+                        defer cancel()
+</span>
+                        <span class="cov8" title="1">tp, ok := otel.GetTracerProvider().(*sdktrace.TracerProvider)
+                        if !ok </span>{
+                                <span class="cov0" title="0">fmt.Fprint(os.Stdout, "failed sdktrace.TracerProvider type assertion\n")
+                                return
+</span>                        }
+
+                        <span class="cov8" title="1">if err := tp.Shutdown(ctx); err != nil </span>{
+                                <span class="cov0" title="0">fmt.Fprintf(os.Stdout, "failed to shutdown trace provider: %s\n", err.Error())
+                                return
+</span>                        }
+                }()
+
+                <span class="cov8" title="1">go func() </span>{
+                        <span class="cov8" title="1">ctx, cancel := context.WithTimeout(context.Background(), time.Second*10)
+                        defer cancel()
+</span>
+                        <span class="cov8" title="1">mp, ok := otel.GetMeterProvider().(*sdkmetric.MeterProvider)
+                        if !ok </span>{
+                                <span class="cov0" title="0">fmt.Fprint(os.Stdout, "failed sdkmetric.MeterProvider type assertion\n")
+                                return
+</span>                        }
+
+                        <span class="cov8" title="1">if err := mp.Shutdown(ctx); err != nil </span>{
+                                <span class="cov0" title="0">fmt.Fprintf(os.Stdout, "failed to shutdown meter provider: %s\n", err.Error())
+                                return
+</span>                        }
+                }()
+        }
+
+        <span class="cov8" title="1">for _, opt := range opts </span>{
+                <span class="cov8" title="1">if err := opt(); err != nil </span>{
+                        <span class="cov0" title="0">return nil, err
+</span>                }
+        }
+
+        <span class="cov8" title="1">return cleanup, nil</span>
+}
+
+func resolveProtocol(cfg *Config) (Protocol, error) {
+        <span class="cov8" title="1">protocol := cfg.Protocol
+        if len(protocol) == 0 </span>{
+                <span class="cov8" title="1">protocol = Protocol(os.Getenv(OtlpProtocolEnv))
+</span>        }
+
+        <span class="cov8" title="1">switch protocol </span>{
+        case "", ProtocolGRPC:
+                <span class="cov8" title="1">return ProtocolGRPC, nil</span>
+        case ProtocolHTTP:
+                <span class="cov8" title="1">return ProtocolHTTP, nil</span>
+        default:
+                <span class="cov0" title="0">return "", &amp;ErrProtocol{string(protocol)}</span>
+        }
+}
+
+func setupClient(cfg *Config) (*grpc.ClientConn, error) {
+        <span class="cov8" title="1">if cfg.Insecure </span>{
+                <span class="cov0" title="0">return grpc.NewClient(cfg.OtelEndpoint, grpc.WithTransportCredentials(insecure.NewCredentials()))
+</span>        }
+
+        <span class="cov8" title="1">return grpc.NewClient(cfg.OtelEndpoint, grpc.WithTransportCredentials(credentials.NewTLS(cfg.TlsConfig)))</span>
+}
+
+// setupResource creates a resouce with the supplied config and environment variables
+func setupResource(ctx context.Context, cfg *Config) (*resource.Resource, error) {
+        <span class="cov8" title="1">resourceFromEnv, err := resource.New(ctx, resource.WithFromEnv())
+        if err != nil </span>{
+                <span class="cov0" title="0">return nil, &amp;ErrResourceEnv{err}
+</span>        }
+
+        <span class="cov8" title="1">var otelResource *resource.Resource
+        otelResource, err = mergeResource(resource.Default(), resourceFromEnv)
+        if err != nil </span>{
+                <span class="cov0" title="0">return nil, &amp;ErrDefaultResource{err}
+</span>        }
+
+        <span class="cov8" title="1">if cfg.Detector != nil </span>{
+                <span class="cov8" title="1">cfgResource, err := cfg.Detector.Detect(ctx)
+                if err != nil </span>{
+                        <span class="cov0" title="0">return nil, &amp;ErrDetectorResource{err}
+</span>                }
+
+                <span class="cov8" title="1">otelResource, err = resource.Merge(cfgResource, otelResource)
+                if err != nil </span>{
+                        <span class="cov0" title="0">return nil, &amp;ErrResourceMerge{err}
+</span>                }
+        }
+
+        <span class="cov8" title="1">return otelResource, nil</span>
+}
+
+// mergeResource merges b into a, with b winning on conflicting keys
+func mergeResource(a *resource.Resource, b *resource.Resource) (*resource.Resource, error) {
+        <span class="cov8" title="1">merged, err := resource.Merge(a, b)
+        if err != nil </span>{
+                <span class="cov0" title="0">if errors.Is(err, resource.ErrSchemaURLConflict) </span>{
+                        <span class="cov0" title="0">return merged, nil
+</span>                }
+
+                <span class="cov0" title="0">return nil, err</span>
+        }
+
+        <span class="cov8" title="1">return merged, nil</span>
+}
+
+// setupTraceProvider configures a trace provider
+func setupTraceProvider(ctx context.Context, cfg *Config, protocol Protocol, resource *resource.Resource) error {
+        <span class="cov8" title="1">traceExporter, err := setupTraceExporter(ctx, cfg, protocol)
+        if err != nil </span>{
+                <span class="cov0" title="0">return &amp;ErrTraceExporter{err}
+</span>        }
+
+        <span class="cov8" title="1">traceProvider := getTraceProvider(traceExporter, resource, cfg)
+</span>
+        <span class="cov8" title="1">setTracerProvider(traceProvider, cfg.EnableSpanProfiles)
+        otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(
+                propagation.TraceContext{},
+                propagation.Baggage{},
+        ))
+</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func setupTraceExporter(ctx context.Context, cfg *Config, protocol Protocol) (sdktrace.SpanExporter, error) {
+        <span class="cov8" title="1">switch protocol </span>{
+        case ProtocolHTTP:
+                <span class="cov8" title="1">return setupHttpTraceExporter(ctx, cfg)</span>
+        default:
+                <span class="cov8" title="1">return setupGrpcTraceExporter(ctx, cfg)</span>
+        }
+}
+
+func setupHttpTraceExporter(ctx context.Context, cfg *Config) (sdktrace.SpanExporter, error) {
+        <span class="cov8" title="1">opts := make([]otlptracehttp.Option, 0, 3)
+</span>
+        <span class="cov8" title="1">switch </span>{
+        case cfg.Insecure:
+                <span class="cov8" title="1">opts = append(opts, otlptracehttp.WithInsecure())</span>
+        case cfg.TlsConfig != nil:
+                <span class="cov8" title="1">opts = append(opts, otlptracehttp.WithTLSClientConfig(cfg.TlsConfig))</span>
+        }
+
+        <span class="cov8" title="1">if cfg.ExportTimeout &gt; 0 </span>{
+                <span class="cov0" title="0">opts = append(opts, otlptracehttp.WithTimeout(cfg.ExportTimeout))
+</span>        }
+
+        <span class="cov8" title="1">if cfg.DisableRetry </span>{
+                <span class="cov0" title="0">opts = append(opts, otlptracehttp.WithRetry(otlptracehttp.RetryConfig{Enabled: false}))
+</span>        }
+
+        <span class="cov8" title="1">traceExporter, err := otlptracehttp.New(ctx, opts...)
+        if err != nil </span>{
+                <span class="cov0" title="0">return nil, &amp;ErrTraceExporter{err}
+</span>        }
+
+        <span class="cov8" title="1">return traceExporter, nil</span>
+}
+
+func setupGrpcTraceExporter(ctx context.Context, cfg *Config) (sdktrace.SpanExporter, error) {
+        <span class="cov8" title="1">opts := make([]otlptracegrpc.Option, 0, 3)
+</span>
+        <span class="cov8" title="1">conn, err := setupClient(cfg)
+        if err != nil </span>{
+                <span class="cov0" title="0">return nil, &amp;ErrGrpcConn{err}
+</span>        }
+
+        <span class="cov8" title="1">opts = append(opts, otlptracegrpc.WithGRPCConn(conn))
+</span>
+        <span class="cov8" title="1">if cfg.ExportTimeout &gt; 0 </span>{
+                <span class="cov0" title="0">opts = append(opts, otlptracegrpc.WithTimeout(cfg.ExportTimeout))
+</span>        }
+
+        <span class="cov8" title="1">if cfg.DisableRetry </span>{
+                <span class="cov0" title="0">opts = append(opts, otlptracegrpc.WithRetry(otlptracegrpc.RetryConfig{Enabled: false}))
+</span>        }
+
+        <span class="cov8" title="1">traceExporter, err := otlptracegrpc.New(ctx, opts...)
+        if err != nil </span>{
+                <span class="cov0" title="0">return nil, &amp;ErrTraceExporter{err}
+</span>        }
+
+        <span class="cov8" title="1">return traceExporter, nil</span>
+}
+
+func getTraceProvider(exporter sdktrace.SpanExporter, resource *resource.Resource, cfg *Config) *sdktrace.TracerProvider {
+        <span class="cov8" title="1">switch </span>{
+        case cfg.Lambda:
+                <span class="cov0" title="0">return sdktrace.NewTracerProvider(
+                        sdktrace.WithResource(resource),
+                        sdktrace.WithSampler(sdktrace.AlwaysSample()),
+                        sdktrace.WithSyncer(exporter),
+                )</span>
+        default:
+                <span class="cov8" title="1">return sdktrace.NewTracerProvider(
+                        sdktrace.WithResource(resource),
+                        sdktrace.WithSampler(sdktrace.AlwaysSample()),
+                        sdktrace.WithBatcher(exporter),
+                )</span>
+        }
+}
+
+func setTracerProvider(tp trace.TracerProvider, enableSpanProfiles bool) {
+        <span class="cov8" title="1">switch enableSpanProfiles </span>{
+        case true:
+                <span class="cov0" title="0">otel.SetTracerProvider(otelpyroscope.NewTracerProvider(tp))</span>
+        case false:
+                <span class="cov8" title="1">otel.SetTracerProvider(tp)</span>
+        }
+}
+
+// setupMeterProvider configures a meter provider
+func setupMeterProvider(ctx context.Context, cfg *Config, protocol Protocol, resource *resource.Resource) error {
+        <span class="cov8" title="1">metricExporter, err := setupMetricExporter(ctx, cfg, protocol)
+        if err != nil </span>{
+                <span class="cov0" title="0">return &amp;ErrMetricExporter{err}
+</span>        }
+
+        <span class="cov8" title="1">meterProvider := getMeterProvider(metricExporter, resource, cfg)
+</span>
+        <span class="cov8" title="1">otel.SetMeterProvider(meterProvider)
+</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func setupMetricExporter(ctx context.Context, cfg *Config, protocol Protocol) (sdkmetric.Exporter, error) {
+        <span class="cov8" title="1">switch protocol </span>{
+        case ProtocolHTTP:
+                <span class="cov8" title="1">return setupHttpMetricExporter(ctx, cfg)</span>
+        default:
+                <span class="cov8" title="1">return setupGrpcMetricExporter(ctx, cfg)</span>
+        }
+}
+
+func setupHttpMetricExporter(ctx context.Context, cfg *Config) (sdkmetric.Exporter, error) {
+        <span class="cov8" title="1">opts := make([]otlpmetrichttp.Option, 0, 3)
+</span>
+        <span class="cov8" title="1">switch </span>{
+        case cfg.Insecure:
+                <span class="cov8" title="1">opts = append(opts, otlpmetrichttp.WithInsecure())</span>
+        case cfg.TlsConfig != nil:
+                <span class="cov8" title="1">opts = append(opts, otlpmetrichttp.WithTLSClientConfig(cfg.TlsConfig))</span>
+        }
+
+        <span class="cov8" title="1">if cfg.ExportTimeout &gt; 0 </span>{
+                <span class="cov0" title="0">opts = append(opts, otlpmetrichttp.WithTimeout(cfg.ExportTimeout))
+</span>        }
+
+        <span class="cov8" title="1">if cfg.DisableRetry </span>{
+                <span class="cov0" title="0">opts = append(opts, otlpmetrichttp.WithRetry(otlpmetrichttp.RetryConfig{Enabled: false}))
+</span>        }
+
+        <span class="cov8" title="1">metricExporter, err := otlpmetrichttp.New(ctx, opts...)
+        if err != nil </span>{
+                <span class="cov0" title="0">return nil, &amp;ErrMetricExporter{err}
+</span>        }
+
+        <span class="cov8" title="1">return metricExporter, nil</span>
+}
+
+func setupGrpcMetricExporter(ctx context.Context, cfg *Config) (sdkmetric.Exporter, error) {
+        <span class="cov8" title="1">opts := make([]otlpmetricgrpc.Option, 0, 3)
+</span>
+        <span class="cov8" title="1">conn, err := setupClient(cfg)
+        if err != nil </span>{
+                <span class="cov0" title="0">return nil, &amp;ErrGrpcConn{err}
+</span>        }
+
+        <span class="cov8" title="1">opts = append(opts, otlpmetricgrpc.WithGRPCConn(conn))
+</span>
+        <span class="cov8" title="1">if cfg.ExportTimeout &gt; 0 </span>{
+                <span class="cov0" title="0">opts = append(opts, otlpmetricgrpc.WithTimeout(cfg.ExportTimeout))
+</span>        }
+
+        <span class="cov8" title="1">if cfg.DisableRetry </span>{
+                <span class="cov0" title="0">opts = append(opts, otlpmetricgrpc.WithRetry(otlpmetricgrpc.RetryConfig{Enabled: false}))
+</span>        }
+
+        <span class="cov8" title="1">metricExporter, err := otlpmetricgrpc.New(ctx, opts...)
+        if err != nil </span>{
+                <span class="cov0" title="0">return nil, &amp;ErrMetricExporter{err}
+</span>        }
+
+        <span class="cov8" title="1">return metricExporter, nil</span>
+}
+
+func getMeterProvider(exporter sdkmetric.Exporter, resource *resource.Resource, cfg *Config) *sdkmetric.MeterProvider {
+        <span class="cov8" title="1">interval := 1 * time.Second
+        if cfg.Lambda </span>{
+                <span class="cov0" title="0">interval = 500 * time.Millisecond
+</span>        }
+
+        <span class="cov8" title="1">opts := []sdkmetric.Option{
+                sdkmetric.WithResource(resource),
+                sdkmetric.WithReader(sdkmetric.NewPeriodicReader(
+                        exporter,
+                        sdkmetric.WithInterval(interval),
+                )),
+</span>        }
+
+        <span class="cov8" title="1">if len(cfg.MetricOpts) &gt; 0 </span>{
+                <span class="cov0" title="0">opts = append(opts, cfg.MetricOpts...)
+</span>        }
+
+        <span class="cov8" title="1">return sdkmetric.NewMeterProvider(opts...)</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
